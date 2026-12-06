@@ -5,24 +5,45 @@
 
 async function renderBookings() {
   const container = document.getElementById("bookings-list");
+  const bookings = await getBookings();
+  const rooms = await getRooms();
 
-  // TODO:
-  // 1. Call getBookings() from api.js
-  // 2. If there are no bookings, show a friendly message
-  // 3. Otherwise, build one .booking-item div per booking, each with:
-  //    - room name / id, club name, date, start-end time, purpose
-  //    - a "Cancel" button with a data-id attribute set to the booking id
-  // 4. Set container.innerHTML to the joined HTML
-  // 5. Attach click listeners to each "Cancel" button that call
-  //    handleCancelClick(bookingId)
+  if (!bookings || bookings.length === 0) {
+    container.innerHTML = "<p>No bookings yet. Go book a room!</p>";
+    return;
+  }
 
-  container.innerHTML = "<p>TODO: implement renderBookings()</p>";
+  container.innerHTML = bookings
+    .map((booking) => bookingToItemHtml(booking, rooms))
+    .join("");
+
+
+  container.querySelectorAll("button[data-id]").forEach((button) => {
+    button.addEventListener("click", () => {
+      handleCancelClick(button.dataset.id);
+    });
+  });
+}
+
+function bookingToItemHtml(booking, rooms) {
+  const room = rooms.find((r) => r.id === booking.roomId);
+  const roomName = room ? room.name : booking.roomId;
+
+  return `
+    <div class="booking-item">
+      <div>
+        <strong>${roomName}</strong> - ${booking.clubName}<br />
+        ${booking.date}, ${booking.startTime} - ${booking.endTime}<br />
+        <em>${booking.purpose}</em>
+      </div>
+      <button data-id="${booking.id}">Cancel</button>
+    </div>
+  `;
 }
 
 async function handleCancelClick(bookingId) {
-  // TODO:
-  // 1. Call deleteBooking(bookingId) from api.js
-  // 2. Re-render the bookings list (call renderBookings() again)
+  await deleteBooking(bookingId);
+  renderBookings();
 }
 
 document.addEventListener("DOMContentLoaded", renderBookings);
